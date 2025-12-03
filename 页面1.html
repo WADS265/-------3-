@@ -1,0 +1,587 @@
+<html lang='zh-CN'>
+        <head >
+        <meta charset='UTF-8'/>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+<title >局域网聊天应用</title>
+<script src='https://res.gemcoder.com/js/reload.js'></script>
+<script src='https://cdn.tailwindcss.com'></script>
+<link href='https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css' rel='stylesheet'/>
+<script >tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#165DFF',
+        secondary: '#0FC6C2',
+        success: '#00B42A',
+        warning: '#FF7D00',
+        danger: '#F53F3F',
+        dark: '#1D2129',
+        'dark-2': '#4E5969',
+        'light-1': '#F2F3F5',
+        'light-2': '#E5E6EB',
+        'light-3': '#C9CDD4'
+      },
+      fontFamily: {
+        inter: ['Inter', 'system-ui', 'sans-serif']
+      },
+      spacing: {
+        '5.5': '1.375rem',
+        '15': '3.75rem',
+        '22': '5.5rem'
+      },
+      boxShadow: {
+        'card': '0 2px 14px 0 rgba(0, 0, 0, 0.06)',
+        'dropdown': '0 4px 16px 0 rgba(0, 0, 0, 0.08)'
+      }
+    }
+  }
+};</script>
+<style type='text/tailwindcss'>
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .chat-bubble-left {
+                border-radius: 18px 18px 18px 4px;
+            }
+            .chat-bubble-right {
+                border-radius: 18px 18px 4px 18px;
+            }
+            .transition-bg-opacity {
+                transition-property: background-color, opacity;
+                transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+                transition-duration: 150ms;
+            }
+        }
+    </style>
+    </head>
+<body class='font-inter bg-gray-50 text-dark h-screen flex flex-col overflow-hidden'>
+        <!-- [MODULE] a1b_应用容器 -->
+<div class='flex flex-col h-full max-w-7xl mx-auto bg-white shadow-lg overflow-hidden'>
+        <!-- [MODULE] c3d_顶部导航栏 -->
+<header class='bg-white border-b border-light-2 flex items-center justify-between px-4 py-3 z-10'>
+        <div class='flex items-center space-x-4'>
+        <div class='flex items-center'>
+        <i class='fas fa-comments text-primary text-2xl'>
+        </i>
+<h1 class='ml-2 text-xl font-semibold text-dark'>
+        局域网聊天
+    </h1>
+    </div>
+<div class='hidden md:flex items-center space-x-6'>
+        <button class='flex items-center text-dark-2 hover:text-primary transition-colors'>
+        <i class='fas fa-home mr-1'>
+        </i>
+<span >
+        首页
+    </span>
+    </button>
+<button class='flex items-center text-primary border-b-2 border-primary pb-0.5'>
+        <i class='fas fa-comment-alt mr-1'>
+        </i>
+<span >
+        消息
+    </span>
+    </button>
+<button class='flex items-center text-dark-2 hover:text-primary transition-colors'>
+        <i class='fas fa-user-friends mr-1'>
+        </i>
+<span >
+        联系人
+    </span>
+    </button>
+    </div>
+    </div>
+<div class='flex items-center space-x-4'>
+        <button class='p-2 rounded-full hover:bg-light-1 transition-colors relative'>
+        <i class='fas fa-bell text-dark-2'>
+        </i>
+<span class='absolute top-1 right-1 w-2 h-2 bg-danger rounded-full'>
+        </span>
+    </button>
+<button class='p-2 rounded-full hover:bg-light-1 transition-colors'>
+        <i class='fas fa-cog text-dark-2'>
+        </i>
+    </button>
+<div class='flex items-center space-x-2'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/4ae69e828197fb219ea2a639679f6e57.png' alt='用户头像' class='w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm'/>
+<span class='hidden md:inline font-medium'>
+        用户名
+    </span>
+    </div>
+    </div>
+    </header>
+<!-- [/MODULE] c3d_顶部导航栏 -- 包含应用标题、导航菜单和用户信息 -->
+<!-- [MODULE] e5f_主内容区域 -->
+<main class='flex flex-1 overflow-hidden'>
+        <!-- [MODULE] g7h_侧边联系人列表 -->
+<aside class='w-72 border-r border-light-2 bg-white flex flex-col hidden md:flex'>
+        <!-- [MODULE] i9j_侧边栏搜索 -->
+<div class='p-3 border-b border-light-2'>
+        <div class='relative'>
+        <input type='text' placeholder='搜索联系人...' class='w-full pl-10 pr-4 py-2 rounded-lg bg-light-1 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all'/>
+<i class='fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-light-3'>
+        </i>
+    </div>
+    </div>
+<!-- [/MODULE] i9j_侧边栏搜索 -- 提供联系人搜索功能 -->
+<!-- [MODULE] k0l_联系人分类标签 -->
+<div class='flex border-b border-light-2'>
+        <button class='flex-1 py-3 text-primary border-b-2 border-primary font-medium'>
+        最近聊天
+    </button>
+<button class='flex-1 py-3 text-dark-2 hover:text-primary transition-colors'>
+        联系人
+    </button>
+    </div>
+<!-- [/MODULE] k0l_联系人分类标签 -- 切换最近聊天和联系人视图 -->
+<!-- [MODULE] m2n_联系人列表 -->
+<div class='flex-1 overflow-y-auto scrollbar-hide'>
+        <!-- 活跃联系人 -->
+<div class='p-3 hover:bg-light-1 cursor-pointer transition-colors border-l-4 border-primary bg-primary/5'>
+        <div class='flex items-center'>
+        <div class='relative'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/209f70ba42bd88bfd42899de7b36e868.png' alt='联系人头像' class='w-12 h-12 rounded-full object-cover'/>
+<span class='absolute bottom-0 right-0 w-3 h-3 bg-success border-2 border-white rounded-full'>
+        </span>
+    </div>
+<div class='ml-3 flex-1'>
+        <div class='flex justify-between'>
+        <h3 class='font-medium'>
+        张三
+    </h3>
+<span class='text-xs text-light-3'>
+        10:23
+    </span>
+    </div>
+<p class='text-sm text-dark-2 truncate'>
+        好的，我明白了，马上处理
+    </p>
+    </div>
+    </div>
+    </div>
+<!-- 非活跃联系人 -->
+<div class='p-3 hover:bg-light-1 cursor-pointer transition-colors'>
+        <div class='flex items-center'>
+        <div class='relative'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/e8f9dc1d5f4f98e27bc3b8ea01ec9011.png' alt='联系人头像' class='w-12 h-12 rounded-full object-cover'/>
+<span class='absolute bottom-0 right-0 w-3 h-3 bg-light-3 border-2 border-white rounded-full'>
+        </span>
+    </div>
+<div class='ml-3 flex-1'>
+        <div class='flex justify-between'>
+        <h3 class='font-medium'>
+        李四
+    </h3>
+<span class='text-xs text-light-3'>
+        昨天
+    </span>
+    </div>
+<p class='text-sm text-dark-2 truncate'>
+        项目文档我已经发送到邮箱了
+    </p>
+    </div>
+    </div>
+    </div>
+<!-- 有未读消息的联系人 -->
+<div class='p-3 hover:bg-light-1 cursor-pointer transition-colors'>
+        <div class='flex items-center'>
+        <div class='relative'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/4e7dfb64af7d207a042c89bf26d8e8cb.png' alt='联系人头像' class='w-12 h-12 rounded-full object-cover'/>
+<span class='absolute bottom-0 right-0 w-3 h-3 bg-success border-2 border-white rounded-full'>
+        </span>
+    </div>
+<div class='ml-3 flex-1'>
+        <div class='flex justify-between'>
+        <h3 class='font-medium'>
+        王五
+    </h3>
+<span class='text-xs text-light-3'>
+        周三
+    </span>
+    </div>
+<div class='flex items-center'>
+        <p class='text-sm text-dark-2 truncate'>
+        周末一起去看电影吗？
+    </p>
+<span class='ml-2 w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center'>
+        2
+    </span>
+    </div>
+    </div>
+    </div>
+    </div>
+<!-- 更多联系人 -->
+<div class='p-3 hover:bg-light-1 cursor-pointer transition-colors'>
+        <div class='flex items-center'>
+        <div class='relative'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/79560fd452effbad8f357253e6e1d477.png' alt='联系人头像' class='w-12 h-12 rounded-full object-cover'/>
+<span class='absolute bottom-0 right-0 w-3 h-3 bg-light-3 border-2 border-white rounded-full'>
+        </span>
+    </div>
+<div class='ml-3 flex-1'>
+        <div class='flex justify-between'>
+        <h3 class='font-medium'>
+        赵六
+    </h3>
+<span class='text-xs text-light-3'>
+        周一
+    </span>
+    </div>
+<p class='text-sm text-dark-2 truncate'>
+        关于产品更新的会议纪要
+    </p>
+    </div>
+    </div>
+    </div>
+<div class='p-3 hover:bg-light-1 cursor-pointer transition-colors'>
+        <div class='flex items-center'>
+        <div class='relative'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/46982440a55d24269017300cf01589f5.png' alt='联系人头像' class='w-12 h-12 rounded-full object-cover'/>
+<span class='absolute bottom-0 right-0 w-3 h-3 bg-success border-2 border-white rounded-full'>
+        </span>
+    </div>
+<div class='ml-3 flex-1'>
+        <div class='flex justify-between'>
+        <h3 class='font-medium'>
+        孙七
+    </h3>
+<span class='text-xs text-light-3'>
+        上周
+    </span>
+    </div>
+<p class='text-sm text-dark-2 truncate'>
+        设计稿已经上传到服务器
+    </p>
+    </div>
+    </div>
+    </div>
+<div class='p-3 hover:bg-light-1 cursor-pointer transition-colors'>
+        <div class='flex items-center'>
+        <div class='relative'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/d699d6a5eea58b6e059554af9d7b6365.png' alt='联系人头像' class='w-12 h-12 rounded-full object-cover'/>
+<span class='absolute bottom-0 right-0 w-3 h-3 bg-light-3 border-2 border-white rounded-full'>
+        </span>
+    </div>
+<div class='ml-3 flex-1'>
+        <div class='flex justify-between'>
+        <h3 class='font-medium'>
+        周八
+    </h3>
+<span class='text-xs text-light-3'>
+        上周
+    </span>
+    </div>
+<p class='text-sm text-dark-2 truncate'>
+        下次团建活动计划
+    </p>
+    </div>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] m2n_联系人列表 -- 显示最近聊天的联系人，包含头像、名称、最后消息预览和时间 -->
+    </aside>
+<!-- [/MODULE] g7h_侧边联系人列表 -- 包含搜索、分类标签和联系人列表 -->
+<!-- [MODULE] o4p_聊天区域 -->
+<section class='flex-1 flex flex-col bg-gray-50'>
+        <!-- [MODULE] q6r_聊天头部 -->
+<div class='bg-white border-b border-light-2 py-3 px-4 flex items-center justify-between md:justify-start'>
+        <button class='md:hidden mr-2 p-2 rounded-full hover:bg-light-1 transition-colors'>
+        <i class='fas fa-chevron-left text-dark-2'>
+        </i>
+    </button>
+<div class='flex items-center'>
+        <div class='relative'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/209f70ba42bd88bfd42899de7b36e868.png' alt='当前聊天联系人头像' class='w-10 h-10 rounded-full object-cover'/>
+<span class='absolute bottom-0 right-0 w-2.5 h-2.5 bg-success border-2 border-white rounded-full'>
+        </span>
+    </div>
+<div class='ml-3'>
+        <h2 class='font-medium'>
+        张三
+    </h2>
+<p class='text-xs text-success'>
+        在线
+    </p>
+    </div>
+    </div>
+<div class='flex items-center ml-auto space-x-2 md:space-x-4'>
+        <button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2'>
+        <i class='fas fa-phone'>
+        </i>
+    </button>
+<button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2 hidden md:block'>
+        <i class='fas fa-video'>
+        </i>
+    </button>
+<button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2 hidden md:block'>
+        <i class='fas fa-info-circle'>
+        </i>
+    </button>
+    </div>
+    </div>
+<!-- [/MODULE] q6r_聊天头部 -- 显示当前聊天联系人信息和操作按钮 -->
+<!-- [MODULE] s8t_聊天消息区域 -->
+<div class='flex-1 overflow-y-auto p-4 space-y-6 scrollbar-hide' id='chat-messages'>
+        <!-- 时间分隔线 -->
+<div class='flex justify-center'>
+        <span class='px-3 py-1 bg-light-2 text-dark-2 text-xs rounded-full'>
+        今天 10:15
+    </span>
+    </div>
+<!-- 对方消息 -->
+<div class='flex items-end'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/cb129cdaf807eec33fd55f4208941447.png' alt='对方头像' class='w-8 h-8 rounded-full object-cover mr-2'/>
+<div class='max-w-[70%]'>
+        <div class='bg-white p-3 rounded-lg shadow-sm chat-bubble-left'>
+        <p >
+        嗨，你好！最近怎么样？
+    </p>
+    </div>
+<span class='text-xs text-light-3 ml-3 mt-1 inline-block'>
+        10:15
+    </span>
+    </div>
+    </div>
+<!-- 对方消息 -->
+<div class='flex items-end'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/cb129cdaf807eec33fd55f4208941447.png' alt='对方头像' class='w-8 h-8 rounded-full object-cover mr-2'/>
+<div class='max-w-[70%]'>
+        <div class='bg-white p-3 rounded-lg shadow-sm chat-bubble-left'>
+        <p >
+        项目进展顺利吗？我们需要在下周五之前完成第一阶段。
+    </p>
+    </div>
+<span class='text-xs text-light-3 ml-3 mt-1 inline-block'>
+        10:16
+    </span>
+    </div>
+    </div>
+<!-- 自己消息 -->
+<div class='flex items-end justify-end'>
+        <div class='max-w-[70%] text-right'>
+        <div class='bg-primary text-white p-3 rounded-lg shadow-sm chat-bubble-right'>
+        <p >
+        还不错，谢谢！项目进展顺利，我们已经完成了大部分任务。
+    </p>
+    </div>
+<span class='text-xs text-light-3 mr-3 mt-1 inline-block'>
+        10:18
+    </span>
+    </div>
+<img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/4ae69e828197fb219ea2a639679f6e57.png' alt='自己头像' class='w-8 h-8 rounded-full object-cover ml-2'/>
+    </div>
+<!-- 自己消息 -->
+<div class='flex items-end justify-end'>
+        <div class='max-w-[70%] text-right'>
+        <div class='bg-primary text-white p-3 rounded-lg shadow-sm chat-bubble-right'>
+        <p >
+        不过还有一些细节需要完善，我们会在周四进行内部测试。
+    </p>
+    </div>
+<span class='text-xs text-light-3 mr-3 mt-1 inline-block'>
+        10:19
+    </span>
+    </div>
+<img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/4ae69e828197fb219ea2a639679f6e57.png' alt='自己头像' class='w-8 h-8 rounded-full object-cover ml-2'/>
+    </div>
+<!-- 对方消息 -->
+<div class='flex items-end'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/cb129cdaf807eec33fd55f4208941447.png' alt='对方头像' class='w-8 h-8 rounded-full object-cover mr-2'/>
+<div class='max-w-[70%]'>
+        <div class='bg-white p-3 rounded-lg shadow-sm chat-bubble-left'>
+        <p >
+        太好了！测试完成后我们可以安排一次评审会议吗？
+    </p>
+    </div>
+<span class='text-xs text-light-3 ml-3 mt-1 inline-block'>
+        10:20
+    </span>
+    </div>
+    </div>
+<!-- 对方消息 -->
+<div class='flex items-end'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/cb129cdaf807eec33fd55f4208941447.png' alt='对方头像' class='w-8 h-8 rounded-full object-cover mr-2'/>
+<div class='max-w-[70%]'>
+        <div class='bg-white p-3 rounded-lg shadow-sm chat-bubble-left'>
+        <p >
+        另外，设计团队已经发送了最新的UI设计稿，你看过了吗？
+    </p>
+    </div>
+<span class='text-xs text-light-3 ml-3 mt-1 inline-block'>
+        10:21
+    </span>
+    </div>
+    </div>
+<!-- 自己消息 -->
+<div class='flex items-end justify-end'>
+        <div class='max-w-[70%] text-right'>
+        <div class='bg-primary text-white p-3 rounded-lg shadow-sm chat-bubble-right'>
+        <p >
+        是的，我看过了。设计很棒，我们会按照新设计稿进行调整。
+    </p>
+    </div>
+<span class='text-xs text-light-3 mr-3 mt-1 inline-block'>
+        10:23
+    </span>
+    </div>
+<img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/4ae69e828197fb219ea2a639679f6e57.png' alt='自己头像' class='w-8 h-8 rounded-full object-cover ml-2'/>
+    </div>
+<!-- 自己消息 -->
+<div class='flex items-end justify-end'>
+        <div class='max-w-[70%] text-right'>
+        <div class='bg-primary text-white p-3 rounded-lg shadow-sm chat-bubble-right'>
+        <p >
+        好的，我明白了，马上处理
+    </p>
+    </div>
+<span class='text-xs text-light-3 mr-3 mt-1 inline-block'>
+        10:23
+    </span>
+    </div>
+<img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/4ae69e828197fb219ea2a639679f6e57.png' alt='自己头像' class='w-8 h-8 rounded-full object-cover ml-2'/>
+    </div>
+<!-- 正在输入提示 -->
+<div class='flex items-end'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/cb129cdaf807eec33fd55f4208941447.png' alt='对方头像' class='w-8 h-8 rounded-full object-cover mr-2'/>
+<div class='bg-white p-2 rounded-lg shadow-sm'>
+        <div class='flex space-x-1'>
+        <span class='w-2 h-2 bg-light-3 rounded-full animate-bounce' style='animation-delay: 0ms'>
+        </span>
+<span class='w-2 h-2 bg-light-3 rounded-full animate-bounce' style='animation-delay: 150ms'>
+        </span>
+<span class='w-2 h-2 bg-light-3 rounded-full animate-bounce' style='animation-delay: 300ms'>
+        </span>
+    </div>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] s8t_聊天消息区域 -- 显示聊天消息，包含时间分隔线、对方消息和自己消息 -->
+<!-- [MODULE] u9v_消息输入区域 -->
+<div class='bg-white border-t border-light-2 p-3'>
+        <div class='flex items-center mb-2 space-x-2'>
+        <button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2'>
+        <i class='fas fa-smile'>
+        </i>
+    </button>
+<button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2'>
+        <i class='fas fa-paperclip'>
+        </i>
+    </button>
+<button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2'>
+        <i class='fas fa-image'>
+        </i>
+    </button>
+<button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2 hidden md:block'>
+        <i class='fas fa-file-alt'>
+        </i>
+    </button>
+<button class='p-2 rounded-full hover:bg-light-1 transition-colors text-dark-2 hidden md:block'>
+        <i class='fas fa-microphone'>
+        </i>
+    </button>
+    </div>
+<div class='flex items-center'>
+        <div class='flex-1 relative'>
+        <textarea placeholder='输入消息...' class='w-full border border-light-2 rounded-lg p-3 pr-12 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all resize-none h-16' id='message-input'>
+        </textarea>
+    </div>
+<button id='send-button' class='ml-3 bg-primary hover:bg-primary/90 text-white p-3 rounded-full transition-colors'>
+        <i class='fas fa-paper-plane'>
+        </i>
+    </button>
+    </div>
+    </div>
+<!-- [/MODULE] u9v_消息输入区域 -- 包含输入框和发送按钮，以及表情、附件等功能按钮 -->
+    </section>
+<!-- [/MODULE] o4p_聊天区域 -- 包含聊天头部、消息区域和输入区域 -->
+    </main>
+<!-- [/MODULE] e5f_主内容区域 -- 包含侧边联系人列表和聊天区域 -->
+    </div>
+<!-- [/MODULE] a1b_应用容器 -- 包含整个应用的布局结构 -->
+<!-- [JSMOD] w1x_聊天功能 -->
+<script id='chat-functionality'>document.addEventListener('DOMContentLoaded', function () {
+  // 获取DOM元素
+  var messageInput = document.getElementById('message-input');
+  var sendButton = document.getElementById('send-button');
+  var chatMessages = document.getElementById('chat-messages');
+
+  // 自动调整文本框高度
+  messageInput.addEventListener('input', function () {
+    // 最小高度16px，最大高度80px
+    messageInput.style.height = 'auto';
+    var newHeight = Math.min(messageInput.scrollHeight, 80);
+    messageInput.style.height = "".concat(newHeight, "px");
+  });
+
+  // 发送消息函数
+  function sendMessage() {
+    var message = messageInput.value.trim();
+    if (!message) return;
+
+    // 获取当前时间
+    var now = new Date();
+    var hours = now.getHours().toString().padStart(2, '0');
+    var minutes = now.getMinutes().toString().padStart(2, '0');
+    var timeString = "".concat(hours, ":").concat(minutes);
+
+    // 创建新消息元素
+    var messageHTML = "<div class=\"flex items-end justify-end\">\n                        <div class=\"max-w-[70%] text-right\">\n                            <div class=\"bg-primary text-white p-3 rounded-lg shadow-sm chat-bubble-right\">\n                                <p>".concat(message, "</p>\n                            </div>\n                            <span class=\"text-xs text-light-3 mr-3 mt-1 inline-block\">").concat(timeString, "</span>\n                        </div>\n                        <img src=\"https://design.gemcoder.com/staticResource/echoAiSystemImages/4ae69e828197fb219ea2a639679f6e57.png\" alt=\"\u81EA\u5DF1\u5934\u50CF\" class=\"w-8 h-8 rounded-full object-cover ml-2\">\n                    </div>");
+
+    // 添加到聊天区域并滚动到底部
+    chatMessages.insertAdjacentHTML('beforeend', messageHTML);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // 清空输入框并重置高度
+    messageInput.value = '';
+    messageInput.style.height = 'auto';
+
+    // 模拟对方回复
+    setTimeout(function () {
+      simulateReply();
+    }, 1500);
+  }
+
+  // 模拟对方回复
+  function simulateReply() {
+    var replies = ["好的明白了！", "我会尽快处理这个问题。", "这个想法不错，我们可以讨论一下细节。", "我需要一些时间来完成这个任务。", "没问题，随时联系我。", "谢谢你的更新！", "我们明天开会讨论这个议题吧。"];
+    var randomReply = replies[Math.floor(Math.random() * replies.length)];
+
+    // 获取当前时间
+    var now = new Date();
+    var hours = now.getHours().toString().padStart(2, '0');
+    var minutes = now.getMinutes().toString().padStart(2, '0');
+    var timeString = "".concat(hours, ":").concat(minutes);
+
+    // 创建回复元素
+    var replyHTML = "<div class=\"flex items-end\">\n                        <img src=\"https://design.gemcoder.com/staticResource/echoAiSystemImages/cb129cdaf807eec33fd55f4208941447.png\" alt=\"\u5BF9\u65B9\u5934\u50CF\" class=\"w-8 h-8 rounded-full object-cover mr-2\">\n                        <div class=\"max-w-[70%]\">\n                            <div class=\"bg-white p-3 rounded-lg shadow-sm chat-bubble-left\">\n                                <p>".concat(randomReply, "</p>\n                            </div>\n                            <span class=\"text-xs text-light-3 ml-3 mt-1 inline-block\">").concat(timeString, "</span>\n                        </div>\n                    </div>");
+
+    // 添加到聊天区域并滚动到底部
+    chatMessages.insertAdjacentHTML('beforeend', replyHTML);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // 发送按钮点击事件
+  sendButton.addEventListener('click', sendMessage);
+
+  // 回车键发送消息
+  messageInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // 初始滚动到底部
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+});</script>
+<!-- [/MODULE] w1x_聊天功能 -- 实现消息发送、接收和显示功能，包括输入框高度自适应、发送按钮点击事件和回车键发送消息 -->
+    </body>
+    </html>

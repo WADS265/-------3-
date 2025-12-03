@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Test</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Chat Test</h1>
+    <div>
+        <label for="username">Username:</label>
+        <input type="text" id="username" value="test_user">
+    </div>
+    <div>
+        <label for="message">Message:</label>
+        <input type="text" id="message" value="Hello, World!">
+    </div>
+    <button id="connectBtn">Connect</button>
+    <button id="sendBtn">Send Message</button>
+    <div id="messages"></div>
+
+    <script>
+        const socket = io('http://127.0.0.1:5000');
+        const connectBtn = document.getElementById('connectBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const usernameInput = document.getElementById('username');
+        const messageInput = document.getElementById('message');
+        const messagesDiv = document.getElementById('messages');
+
+        function addMessage(message) {
+            const div = document.createElement('div');
+            div.textContent = message;
+            messagesDiv.appendChild(div);
+        }
+
+        socket.on('connect', () => {
+            addMessage('Connected to server');
+        });
+
+        socket.on('disconnect', () => {
+            addMessage('Disconnected from server');
+        });
+
+        socket.on('message', (data) => {
+            addMessage(`Received: ${data.username}: ${data.content}`);
+        });
+
+        socket.on('system_message', (data) => {
+            addMessage(`System: ${data.message}`);
+        });
+
+        sendBtn.addEventListener('click', () => {
+            const message = messageInput.value;
+            const username = usernameInput.value;
+            socket.emit('message', {
+                username: username,
+                content: message,
+                timestamp: new Date().toISOString()
+            });
+            addMessage(`Sent: ${username}: ${message}`);
+        });
+    </script>
+</body>
+</html>

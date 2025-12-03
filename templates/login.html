@@ -1,0 +1,1129 @@
+<html lang='zh-CN'>
+        <head >
+        <meta charset='UTF-8'/>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+<title >OODaiP聊天室</title>
+<script src='https://res.gemcoder.com/js/reload.js'></script>
+<script src='https://cdn.tailwindcss.com'></script>
+<link href='https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css' rel='stylesheet'/>
+<script src='https://code.jquery.com/jquery-3.7.1.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.1/socket.io.min.js'></script>
+    </head>
+<body class='bg-gray-100 min-h-screen flex items-center justify-center p-4'>
+        <!-- [MODULE] a1b_主应用容器 -->
+<div class='w-full max-w-4xl bg-white rounded-xl shadow-lg overflow-hidden flex flex-col h-[90vh] max-h-[600px]'>
+        <!-- [MODULE] c3d_登录界面 -->
+<div id='login-screen' class='flex-1 flex flex-col items-center justify-center p-8'>
+        <!-- [MODULE] e5f_登录界面:标题区域 -->
+<div class='text-center mb-8'>
+        <img src='https://design.gemcoder.com/staticResource/echoAiSystemImages/d6a5d1a9bf04aad18c08df2896c97cbb.png' alt='OODaiP聊天室' class='w-24 h-24 mx-auto mb-4 rounded-full object-cover shadow-md'/>
+<h1 class='text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-gray-800'>
+        OODaiP聊天室
+    </h1>
+<p class='text-gray-500 mt-2'>
+        连接你我，畅所欲言
+    </p>
+    </div>
+<!-- [/MODULE] e5f_登录界面:标题区域 -- 包含应用logo、标题和副标题 -->
+<!-- [MODULE] g7h_登录界面:表单区域 -->
+<div class='w-full max-w-md bg-gray-50 p-6 rounded-lg shadow-sm'>
+        <form id='login-form' class='space-y-4'>
+        <!-- [MODULE] i9j_登录界面:表单_昵称输入 -->
+<div >
+        <label for='username' class='block text-sm font-medium text-gray-700 mb-1'>
+        昵称
+    </label>
+<div class='relative'>
+        <span class='absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400'>
+        <i class='fas fa-user'>
+        </i>
+    </span>
+<input type='text' id='username' name='username' required class='w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200' placeholder='请输入你的昵称'/>
+    </div>
+    </div>
+<!-- [/MODULE] i9j_登录界面:表单_昵称输入 -- 昵称输入框，带用户图标，获取焦点时有蓝色边框和高亮效果 -->
+<!-- [MODULE] k2l_登录界面:表单_密码输入 -->
+<div >
+        <label for='password' class='block text-sm font-medium text-gray-700 mb-1'>
+        密码
+    </label>
+<div class='relative'>
+        <span class='absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400'>
+        <i class='fas fa-lock'>
+        </i>
+    </span>
+<input type='password' id='password' name='password' required class='w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200' placeholder='请输入密码'/>
+    </div>
+    </div>
+<!-- [/MODULE] k2l_登录界面:表单_密码输入 -- 密码输入框，带锁图标，获取焦点时有蓝色边框和高亮效果 -->
+<!-- [MODULE] m4n_登录界面:表单_服务器选择 -->
+<div >
+        <label for='server' class='block text-sm font-medium text-gray-700 mb-1'>
+        服务器
+    </label>
+<div class='relative'>
+        <span class='absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400'>
+        <i class='fas fa-server'>
+        </i>
+    </span>
+<select id='server' name='server' required class='w-full pl-10 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 appearance-none bg-white'>
+        <option value>
+        请选择服务器
+    </option>
+<!-- 服务器选项将通过JS动态加载 -->
+    </select>
+<div class='pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400'>
+        <i class='fas fa-chevron-down text-xs'>
+        </i>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] m4n_登录界面:表单_服务器选择 -- 服务器下拉选择框，带服务器图标和下拉箭头 -->
+<!-- [MODULE] o6p_登录界面:表单_错误提示 -->
+<div id='error-message' class='hidden text-red-500 text-sm p-3 bg-red-50 rounded-md border border-red-100'>
+        <i class='fas fa-exclamation-circle mr-1'>
+        </i>
+<span >
+        用户名或密码错误
+    </span>
+    </div>
+<!-- [/MODULE] o6p_登录界面:表单_错误提示 -- 登录失败时显示的错误信息，包含感叹号图标和错误文本 -->
+<!-- [MODULE] q8r_登录界面:表单_登录按钮 -->
+<button type='submit' class='w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-md transition duration-200 transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center'>
+        <i class='fas fa-sign-in-alt mr-2'>
+        </i>
+<span >
+        登录
+    </span>
+    </button>
+<!-- [/MODULE] q8r_登录界面:表单_登录按钮 -- 登录提交按钮，带登录图标，有悬停和点击效果 -->
+    </form>
+    </div>
+<!-- [/MODULE] g7h_登录界面:表单区域 -- 包含登录表单，包括昵称、密码、服务器选择和登录按钮 -->
+    </div>
+<!-- [/MODULE] c3d_登录界面 -- 聊天室登录界面，包含标题区域和表单区域 -->
+<!-- [MODULE] s0t_聊天界面 -->
+<div id='chat-screen' class='hidden flex flex-col h-full'>
+        <!-- [MODULE] u2v_聊天界面:顶部导航 -->
+<header class='bg-blue-600 text-white p-3 flex items-center justify-between shadow-sm'>
+        <div class='flex items-center'>
+        <button id='back-button' class='p-2 rounded-full hover:bg-blue-700 transition duration-200 mr-2 md:hidden'>
+        <i class='fas fa-arrow-left'>
+        </i>
+    </button>
+<h2 class='text-lg font-semibold'>
+        OODaiP聊天室
+    </h2>
+<span id='online-count' class='ml-3 text-xs bg-blue-500 px-2 py-0.5 rounded-full'>
+        <i class='fas fa-user-friends mr-1'>
+        </i>
+<span >
+        0人在线
+    </span>
+    </span>
+    </div>
+<div class='flex items-center space-x-1'>
+        <button id='history-button' class='p-2 rounded-full hover:bg-blue-700 transition duration-200 relative'>
+        <i class='fas fa-history'>
+        </i>
+    </button>
+<button id='logout-button' class='p-2 rounded-full hover:bg-blue-700 transition duration-200'>
+        <i class='fas fa-sign-out-alt'>
+        </i>
+    </button>
+    </div>
+    </header>
+<!-- [/MODULE] u2v_聊天界面:顶部导航 -- 聊天室顶部导航栏，包含聊天室名称、在线人数、历史记录按钮和退出按钮 -->
+<!-- [MODULE] w4x_聊天界面:消息区域 -->
+<div class='flex-1 flex flex-col overflow-hidden'>
+        <!-- [MODULE] y6z_聊天界面:消息列表 -->
+<div id='message-container' class='flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50'>
+        <!-- 系统消息 -->
+<div class='flex justify-center'>
+        <span class='text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded-full'>
+        欢迎来到OODaiP聊天室
+    </span>
+    </div>
+<!-- 消息将通过JS动态加载 -->
+    </div>
+<!-- [/MODULE] y6z_聊天界面:消息列表 -- 显示聊天消息的区域，只允许垂直滚动 -->
+    </div>
+<!-- [/MODULE] w4x_聊天界面:消息区域 -- 包含消息列表的容器 -->
+<!-- [MODULE] a8b_聊天界面:输入区域 -->
+<div class='border-t border-gray-200 p-3 bg-white'>
+        <!-- [MODULE] c0d_聊天界面:输入区域_工具栏 -->
+<div class='flex items-center justify-between mb-2 px-2'>
+        <div class='flex space-x-1'>
+        <button id='emoji-button' class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600'>
+        <i class='far fa-smile'>
+        </i>
+    </button>
+<div class='relative group'>
+        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600'>
+        <i class='fas fa-at'>
+        </i>
+    </button>
+<div class='absolute bottom-full left-0 mb-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden group-hover:block'>
+        <a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@成小理'>
+        @成小理
+    </a>
+<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@音乐一下'>
+        @音乐一下
+    </a>
+<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@电影'>
+        @电影
+    </a>
+<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@天气'>
+        @天气
+    </a>
+<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@新闻'>
+        @新闻
+    </a>
+<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@小视频'>
+        @小视频
+    </a>
+    </div>
+    </div>
+    </div>
+<div >
+        <span id='char-count' class='text-xs text-gray-400'>
+        0/200
+    </span>
+    </div>
+    </div>
+<!-- [/MODULE] c0d_聊天界面:输入区域_工具栏 -- 包含表情按钮、@功能按钮和字数统计 -->
+<!-- [MODULE] e2f_聊天界面:输入区域_表情面板 -->
+<div id='emoji-panel' class='hidden bg-white rounded-lg shadow-lg p-3 mb-2 max-h-40 overflow-y-auto grid grid-cols-8 gap-2 border border-gray-200'>
+        <!-- 表情将通过JS动态加载 -->
+    </div>
+<!-- [/MODULE] e2f_聊天界面:输入区域_表情面板 -- 表情选择面板，默认隐藏 -->
+<!-- [MODULE] g4h_聊天界面:输入区域_消息输入 -->
+<div class='flex items-end space-x-2'>
+        <textarea id='message-input' class='flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none transition duration-200 min-h-[60px] max-h-[120px]' placeholder='输入消息... (支持@功能和表情)' maxlength='200'>
+        </textarea>
+<button id='send-button' class='bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition duration-200 transform hover:scale-[1.05] active:scale-[0.95] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100' disabled>
+        <i class='fas fa-paper-plane'>
+        </i>
+    </button>
+    </div>
+<!-- [/MODULE] g4h_聊天界面:输入区域_消息输入 -- 消息输入框和发送按钮，输入框支持多行输入 -->
+    </div>
+<!-- [/MODULE] a8b_聊天界面:输入区域 -- 包含工具栏、表情面板、消息输入框和发送按钮 -->
+    </div>
+<!-- [/MODULE] s0t_聊天界面 -- 聊天室主界面，包含顶部导航、消息区域和输入区域 -->
+    </div>
+<!-- [/MODULE] a1b_主应用容器 -- 应用的主容器，包含登录界面和聊天界面 -->
+<!-- [MODULE] i6j_全局模态框 -->
+<div id='modal' class='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden'>
+        <div class='bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0' id='modal-content'>
+        <div class='p-5 border-b border-gray-200'>
+        <h3 id='modal-title' class='text-lg font-semibold text-gray-800'>
+        提示
+    </h3>
+    </div>
+<div class='p-5'>
+        <p id='modal-message' class='text-gray-600'>
+        这是一个模态框
+    </p>
+    </div>
+<div class='p-4 bg-gray-50 rounded-b-lg flex justify-end space-x-3'>
+        <button id='modal-cancel' class='px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition duration-200'>
+        取消
+    </button>
+<button id='modal-confirm' class='px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition duration-200'>
+        确认
+    </button>
+    </div>
+    </div>
+    </div>
+<!-- [/MODULE] i6j_全局模态框 -- 全局通用的模态框，用于显示提示信息和确认操作 -->
+<!-- [JSMOD] k8l_配置数据 -->
+<script id='config-data'>// 服务器配置
+var SERVER_CONFIG = [{
+  id: 'local',
+  name: '本地服务器',
+  url: 'http://localhost:5000'
+}, {
+  id: 'server1',
+  name: '公网服务器',
+  url: 'http://aecxtpxse2l5.ngrok.xiaomiqiu123.top'
+}];
+// 常用表情
+var EMOJIS = ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯'];
+// 固定密码
+var FIXED_PASSWORD = '123456';</script>
+<!-- [/JSMOD] k8l_配置数据 -- 应用的配置数据，包括服务器列表、表情列表和固定密码 -->
+<!-- [JSMOD] m0n_工具函数 -->
+<script id='utility-functions'>// 显示错误消息
+function showError(message) {
+  var errorElement = document.getElementById('error-message');
+  errorElement.querySelector('span').textContent = message;
+  errorElement.classList.remove('hidden');
+
+  // 3秒后自动隐藏
+  setTimeout(function () {
+    errorElement.classList.add('hidden');
+  }, 3000);
+}
+// 显示模态框
+function showModal(title, message) {
+  var confirmCallback = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+  var modal = document.getElementById('modal');
+  var modalContent = document.getElementById('modal-content');
+  var modalTitle = document.getElementById('modal-title');
+  var modalMessage = document.getElementById('modal-message');
+  var modalConfirm = document.getElementById('modal-confirm');
+  var modalCancel = document.getElementById('modal-cancel');
+  modalTitle.textContent = title;
+  modalMessage.textContent = message;
+  // 显示模态框
+  modal.classList.remove('hidden');
+
+  // 触发动画
+  setTimeout(function () {
+    modalContent.classList.remove('scale-95', 'opacity-0');
+    modalContent.classList.add('scale-100', 'opacity-100');
+  }, 10);
+  // 确认按钮点击事件
+  var confirmHandler = function confirmHandler() {
+    modalConfirm.removeEventListener('click', confirmHandler);
+    modalCancel.removeEventListener('click', cancelHandler);
+
+    // 隐藏模态框
+    modalContent.classList.remove('scale-100', 'opacity-100');
+    modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(function () {
+      modal.classList.add('hidden');
+      if (confirmCallback && typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+    }, 300);
+  };
+  // 取消按钮点击事件
+  var cancelHandler = function cancelHandler() {
+    modalConfirm.removeEventListener('click', confirmHandler);
+    modalCancel.removeEventListener('click', cancelHandler);
+
+    // 隐藏模态框
+    modalContent.classList.remove('scale-100', 'opacity-100');
+    modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(function () {
+      modal.classList.add('hidden');
+    }, 300);
+  };
+  modalConfirm.addEventListener('click', confirmHandler);
+  modalCancel.addEventListener('click', cancelHandler);
+}
+// 格式化时间显示
+function formatTime(date) {
+  var hours = String(date.getHours()).padStart(2, '0');
+  var minutes = String(date.getMinutes()).padStart(2, '0');
+  return "".concat(hours, ":").concat(minutes);
+}
+// 添加消息到消息列表
+function addMessageToChat(username, message) {
+  var isSelf = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+  var timestamp = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : new Date();
+  var messageContainer = document.getElementById('message-container');
+  var timeString = formatTime(timestamp);
+
+  // 创建消息元素
+  var messageElement = document.createElement('div');
+  messageElement.className = isSelf ? 'flex justify-end' : 'flex';
+
+  // 构建消息HTML
+  messageElement.innerHTML = "<div class=\"".concat(isSelf ? 'flex flex-col items-end' : 'flex flex-col items-start', "max-w-[80%]\">\n                    <div class=\"flex items-center").concat(isSelf ? 'flex-row-reverse' : '', "mb-1\">\n                        <span class=\"text-xs font-medium").concat(isSelf ? 'text-blue-500 mr-2' : 'text-gray-700 ml-2', "\">").concat(username, "</span>").concat(!isSelf ? "<div class=\"w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600\">".concat(username.charAt(0).toUpperCase(), "</div>") : '', "</div>\n                    <div class=\"").concat(isSelf ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800', "rounded-lg px-4 py-2.5 shadow-sm\">\n                        <p class=\"whitespace-pre-wrap\">").concat(message, "</p>\n                        <span class=\"text-xs").concat(isSelf ? 'text-blue-100' : 'text-gray-500', "mt-1 block text-right\">").concat(timeString, "</span>\n                    </div>\n                </div>");
+
+  // 添加到容器并滚动到底部
+  messageContainer.appendChild(messageElement);
+  messageContainer.scrollTop = messageContainer.scrollHeight;
+}
+// 添加系统消息
+function addSystemMessage(message) {
+  var messageContainer = document.getElementById('message-container');
+  var messageElement = document.createElement('div');
+  messageElement.className = 'flex justify-center my-2';
+  messageElement.innerHTML = "<span class=\"text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded-full\">".concat(message, "</span>");
+  messageContainer.appendChild(messageElement);
+  messageContainer.scrollTop = messageContainer.scrollHeight;
+}
+</script>
+<!-- [/JSMOD] m0n_工具函数 -- 应用的通用工具函数，包括错误显示、模态框、时间格式化和消息添加等功能 -->
+<!-- [JSMOD] p2q_登录功能 -->
+<script id='login-functionality'>document.addEventListener('DOMContentLoaded', function () {
+  var loginForm = document.getElementById('login-form');
+  var usernameInput = document.getElementById('username');
+  var passwordInput = document.getElementById('password');
+  var serverSelect = document.getElementById('server');
+  var loginScreen = document.getElementById('login-screen');
+  var chatScreen = document.getElementById('chat-screen');
+
+  // 加载服务器列表
+  function loadServerOptions() {
+    serverSelect.innerHTML = '<option value="">请选择服务器</option>';
+    SERVER_CONFIG.forEach(function (server) {
+      var option = document.createElement('option');
+      option.value = server.url;
+      option.textContent = server.name;
+      serverSelect.appendChild(option);
+    });
+  }
+
+  // 初始化登录表单
+  function initLoginForm() {
+    loadServerOptions();
+
+    // 表单提交处理
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var username = usernameInput.value.trim();
+      var password = passwordInput.value.trim();
+      var serverUrl = serverSelect.value;
+
+      // 验证输入
+      if (!username) {
+        showError('请输入昵称');
+        usernameInput.focus();
+        return;
+      }
+      if (password !== FIXED_PASSWORD) {
+        showError('密码错误（固定密码：123456）');
+        passwordInput.focus();
+        return;
+      }
+      if (!serverUrl) {
+        showError('请选择服务器');
+        serverSelect.focus();
+        return;
+      }
+
+      // 存储用户信息
+      localStorage.setItem('username', username);
+
+      // 切换到聊天界面
+      loginScreen.classList.add('hidden');
+      chatScreen.classList.remove('hidden');
+
+      // 初始化聊天功能
+      initChat(username, serverUrl);
+    });
+  }
+
+  // 初始化登录功能
+  initLoginForm();
+});</script>
+<!-- [/JSMOD] p2q_登录功能 -- 处理登录逻辑包括表单验证、服务器选择和切换到聊天界面 -->
+<!-- [JSMOD] r4s_聊天功能 -->
+<script id='chat-functionality'>
+var socket;
+var currentUsername;
+var messageInput;
+var sendButton;
+var emojiButton;
+var emojiPanel;
+var logoutButton;
+var backButton;
+var historyButton;
+var charCount;
+var mentionItems;
+
+// 初始化聊天功能
+function initChat(username, serverUrl) {
+  currentUsername = username;
+
+  // 初始化Socket.IO连接
+  initSocketIO(serverUrl, username);
+
+  // 初始化聊天UI
+  initChatUI();
+
+  // 添加欢迎消息
+  addSystemMessage("欢迎".concat(username, "加入聊天室！"));
+}
+
+// 初始化Socket.IO连接
+function initSocketIO(serverUrl, username) {
+  // 关闭现有连接（如果存在）
+  if (socket) {
+    socket.disconnect();
+  }
+
+  // 创建新连接，传递用户名参数并优化连接参数
+  socket = io.connect(serverUrl, {
+    query: { username: username },
+    transports: ['polling', 'websocket'], // 优先使用websocket，失败时回退到polling
+    withCredentials: false,
+    timeout: 8000, // 优化超时时间，避免过长等待
+    reconnectionAttempts: 5, // 合理设置重连尝试次数
+    reconnectionDelay: 500, // 初始重连延迟
+    reconnectionDelayMax: 5000, // 最大重连延迟
+    reconnection: true, // 启用自动重连
+    autoConnect: true, // 自动连接
+    multiplex: false, // 禁用多路复用
+    upgrade: true // 启用协议升级
+  });
+  
+  // 显示连接状态
+  addSystemMessage('正在连接到服务器...');
+
+  // 连接成功
+  socket.on('connect', function () {
+    console.log('Socket.IO连接已建立');
+    addSystemMessage('已成功连接到服务器');
+
+    // 用户加入信息已经在连接时通过query参数传递
+  });
+
+  // 接收消息
+  socket.on('message', function (message) {
+    try {
+      addMessageToChat(message.username, message.content, message.username === currentUsername, new Date(message.timestamp));
+    } catch (error) {
+      console.error('解析消息失败:', error);
+      addSystemMessage('收到无效消息');
+    }
+  });
+
+  // 接收系统消息
+  socket.on('system_message', function (data) {
+    addSystemMessage(data.message);
+  });
+
+  // 接收用户数量更新
+  socket.on('user_count', function (data) {
+    document.querySelector('#online-count span').textContent = "".concat(data.count, "\u4EBA\u5728\u7EBF");
+  });
+
+  // 连接断开
+  socket.on('disconnect', function () {
+    console.log('Socket.IO连接已断开');
+    addSystemMessage('与服务器的连接已断开');
+  });
+
+  // 连接错误
+  socket.on('connect_error', function (error) {
+    console.error('Socket.IO连接错误:', error);
+    console.error('错误类型:', error.type);
+    console.error('错误信息:', error.message);
+    console.error('错误数据:', error.data);
+    console.error('完整错误:', JSON.stringify(error, null, 2));
+    
+    // 显示更详细的错误信息
+    let errorMsg = '连接发生错误: ' + error.message;
+    if (error.type) errorMsg += ' (类型: ' + error.type + ')';
+    if (error.code) errorMsg += ' (代码: ' + error.code + ')';
+    
+    addSystemMessage(errorMsg);
+  });
+  
+  // 连接超时
+  socket.on('connect_timeout', function (timeout) {
+    console.error('Socket.IO连接超时:', timeout);
+    addSystemMessage('连接超时，请检查网络连接');
+  });
+  
+  // 重新连接尝试
+  socket.on('reconnect_attempt', function (attempt) {
+    console.log('Socket.IO重新连接尝试:', attempt);
+    addSystemMessage('尝试重新连接... (' + attempt + ')');
+  });
+  
+  // 重新连接失败
+  socket.on('reconnect_error', function (error) {
+    console.error('Socket.IO重新连接错误:', error);
+    addSystemMessage('重新连接失败: ' + error.message);
+  });
+  
+  // 重新连接成功
+  socket.on('reconnect', function (attempt) {
+    console.log('Socket.IO重新连接成功:', attempt);
+    addSystemMessage('已重新连接到服务器');
+  });
+  
+  // 连接断开
+  socket.on('disconnect', function (reason) {
+    console.log('Socket.IO连接断开:', reason);
+    addSystemMessage('与服务器的连接已断开: ' + reason);
+  });
+}
+
+// 加载表情面板
+function loadEmojiPanel() {
+  // 获取表情面板和消息输入框元素
+  var emojiPanel = document.getElementById('emoji-panel');
+  var messageInput = document.getElementById('message-input');
+  
+  emojiPanel.innerHTML = '';
+  EMOJIS.forEach(function (emoji) {
+    var emojiElement = document.createElement('button');
+    emojiElement.className = 'p-2 rounded-full hover:bg-gray-100 transition duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500';
+    emojiElement.textContent = emoji;
+    emojiElement.title = emoji;
+    emojiElement.addEventListener('click', function () {
+      // 在光标位置插入表情
+      var cursorPos = messageInput.selectionStart;
+      var textBefore = messageInput.value.substring(0, cursorPos);
+      var textAfter = messageInput.value.substring(cursorPos);
+      messageInput.value = textBefore + emoji + textAfter;
+
+      // 移动光标到表情后面
+      messageInput.selectionStart = cursorPos + 1;
+      messageInput.selectionEnd = cursorPos + 1;
+
+      // 触发输入事件以更新发送按钮状态
+      messageInput.dispatchEvent(new Event('input'));
+      messageInput.focus();
+    });
+    emojiPanel.appendChild(emojiElement);
+  });
+}
+
+// 发送消息
+function sendMessage() {
+  var message = messageInput.value.trim();
+  if (!message) {
+    return;
+  }
+
+  // 检查是否是@成小理的消息
+  if (message.startsWith('@成小理')) {
+    // 构建用户消息并显示
+    var messageObj = {
+      username: currentUsername,
+      content: message,
+      timestamp: new Date().toISOString()
+    };
+    addMessageToChat(messageObj.username, messageObj.content, true, new Date(messageObj.timestamp));
+    
+    // 发送到AI接口
+    sendToAI(message);
+  } 
+  // 检查是否是@电影的消息
+  else if (message.startsWith('@电影')) {
+    // 构建用户消息并显示
+    var messageObj = {
+      username: currentUsername,
+      content: message,
+      timestamp: new Date().toISOString()
+    };
+    addMessageToChat(messageObj.username, messageObj.content, true, new Date(messageObj.timestamp));
+    
+    // 处理@电影消息，提取URL并生成iframe
+    processMovieMessage(message);
+  }
+  // 检查是否是@音乐一下的消息
+  else if (message.startsWith('@音乐一下')) {
+    // 构建用户消息并显示
+    var messageObj = {
+      username: currentUsername,
+      content: message,
+      timestamp: new Date().toISOString()
+    };
+    addMessageToChat(messageObj.username, messageObj.content, true, new Date(messageObj.timestamp));
+    
+    // 处理@音乐一下消息，获取音乐数据并生成音乐卡片
+    processMusicMessage();
+  }
+  // 检查是否是@天气的消息
+  else if (message.startsWith('@天气')) {
+    // 构建用户消息并显示
+    var messageObj = {
+      username: currentUsername,
+      content: message,
+      timestamp: new Date().toISOString()
+    };
+    addMessageToChat(messageObj.username, messageObj.content, true, new Date(messageObj.timestamp));
+    
+    // 处理@天气消息，获取天气数据并生成天气卡片
+    processWeatherMessage(message);
+  }
+  else if (socket && socket.connected) {
+    // 构建消息对象
+    var messageObj = {
+      username: currentUsername,
+      content: message,
+      timestamp: new Date().toISOString()
+    };
+
+    // 发送消息
+    socket.emit('message', messageObj);
+  }
+
+  // 清空输入框
+  messageInput.value = '';
+  sendButton.disabled = true;
+  updateCharCount();
+}
+
+// 发送消息到AI接口
+function sendToAI(message) {
+  // 显示AI正在输入的状态
+  addSystemMessage('成小理正在思考...');
+  
+  // 构建请求数据
+  var aiMessage = message.replace('@成小理', '').trim();
+  
+  // 调用AI接口获取响应
+  var eventSource = new EventSource('/api/chat?message=' + encodeURIComponent(aiMessage) + '&username=' + encodeURIComponent(currentUsername));
+  
+  var aiResponse = '';
+  var aiMessageElement = null;
+  var aiStartTime = new Date();
+  
+  // 接收数据
+  eventSource.onmessage = function(event) {
+    try {
+      var data = JSON.parse(event.data);
+      
+      if (data.type === 'chunk') {
+        aiResponse += data.content;
+        
+        // 如果还没有创建AI消息元素，就创建一个
+        if (!aiMessageElement) {
+          aiMessageElement = document.createElement('div');
+          aiMessageElement.className = 'flex';
+          var messageContainer = document.getElementById('message-container');
+          messageContainer.appendChild(aiMessageElement);
+        }
+        
+        // 更新AI消息内容
+        var timeString = formatTime(aiStartTime);
+        aiMessageElement.innerHTML = `
+          <div class='flex flex-col items-start max-w-[80%]'>
+            <div class='flex items-center mb-1'>
+              <div class='w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600'>
+                理
+              </div>
+              <span class='text-xs font-medium text-gray-700 ml-2'>成小理</span>
+            </div>
+            <div class='bg-gray-200 text-gray-800 rounded-lg px-4 py-2.5 shadow-sm'>
+              <p class='whitespace-pre-wrap'>${aiResponse}</p>
+              <span class='text-xs text-gray-500 mt-1 block text-right'>${timeString}</span>
+            </div>
+          </div>
+        `;
+        
+        // 滚动到底部
+        document.getElementById('message-container').scrollTop = document.getElementById('message-container').scrollHeight;
+      } else if (data.type === 'complete') {
+        // 隐藏正在思考的消息
+        var messageContainer = document.getElementById('message-container');
+        var systemMessages = messageContainer.querySelectorAll('.flex.justify-center span.text-xs');
+        if (systemMessages.length > 0) {
+          var lastSystemMessage = systemMessages[systemMessages.length - 1];
+          if (lastSystemMessage.textContent.includes('成小理正在思考')) {
+            lastSystemMessage.parentElement.remove();
+          }
+        }
+        
+        // 关闭EventSource
+        eventSource.close();
+      }
+    } catch (error) {
+      console.error('处理AI响应失败:', error);
+      eventSource.close();
+    }
+  };
+  
+  // 处理错误
+  eventSource.onerror = function(error) {
+    console.error('AI接口连接错误:', error);
+    addSystemMessage('成小理暂时无法回复，请稍后再试');
+    eventSource.close();
+  };
+}
+
+// 处理@电影消息
+function processMovieMessage(message) {
+  // 解析消息，提取URL
+  var movieUrl = message.replace('@电影', '').trim();
+  
+  // 检查是否包含URL
+  if (!movieUrl) {
+    addSystemMessage('请提供电影URL');
+    return;
+  }
+  
+  // 构建解析后的URL
+  var parseServer = 'https://jx.m3u8.tv/jiexi/?url=';
+  var iframeSrc = parseServer + encodeURIComponent(movieUrl);
+  
+  // 创建电影消息元素
+  var movieMessageElement = document.createElement('div');
+  movieMessageElement.className = 'flex';
+  var messageContainer = document.getElementById('message-container');
+  messageContainer.appendChild(movieMessageElement);
+  
+  // 更新电影消息内容，包含iframe
+  var timeString = formatTime(new Date());
+  movieMessageElement.innerHTML = `
+    <div class='flex flex-col items-start max-w-[80%]'>
+      <div class='flex items-center mb-1'>
+        <div class='w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600'>
+          电
+        </div>
+        <span class='text-xs font-medium text-gray-700 ml-2'>@电影</span>
+      </div>
+      <div class='bg-gray-200 text-gray-800 rounded-lg px-4 py-2.5 shadow-sm'>
+        <p class='whitespace-pre-wrap'>正在播放:</p>
+        <iframe src='${iframeSrc}' width='400' height='400' frameborder='0' allowfullscreen sandbox='allow-scripts allow-same-origin allow-popups allow-forms'></iframe>
+        <span class='text-xs text-gray-500 mt-1 block text-right'>${timeString}</span>
+      </div>
+    </div>
+  `;
+  
+  // 滚动到底部
+  document.getElementById('message-container').scrollTop = document.getElementById('message-container').scrollHeight;
+}
+
+// 处理@音乐一下消息
+function processMusicMessage() {
+  // 创建一个临时的系统消息，显示正在获取音乐
+  var loadingMessage = addSystemMessage('正在获取音乐...');
+  
+  // 发送请求到后端获取音乐数据
+  fetch('/api/music')
+    .then(response => response.json())
+    .then(data => {
+      // 删除加载消息
+      if (loadingMessage) {
+        loadingMessage.remove();
+      }
+      
+      // 创建音乐消息元素
+      var musicMessageElement = document.createElement('div');
+      musicMessageElement.className = 'flex';
+      var messageContainer = document.getElementById('message-container');
+      messageContainer.appendChild(musicMessageElement);
+      
+      // 更新音乐消息内容，包含音乐卡片
+      var timeString = formatTime(new Date());
+      musicMessageElement.innerHTML = `
+        <div class='flex flex-col items-start max-w-[80%]'>
+          <div class='flex items-center mb-1'>
+            <div class='w-6 h-6 rounded-full bg-purple-200 flex items-center justify-center text-xs text-purple-600'>
+              音
+            </div>
+            <span class='text-xs font-medium text-gray-700 ml-2'>@音乐</span>
+          </div>
+          <div class='bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 shadow-sm border border-purple-100'>
+            <div class='flex items-center space-x-4'>
+              <div class='w-20 h-20 rounded-lg overflow-hidden shadow-md'>
+                <img src='${data.image}' alt='专辑封面' class='w-full h-full object-cover'>
+              </div>
+              <div class='flex-1 min-w-0'>
+                <h3 class='text-sm font-semibold text-gray-800 truncate'>${data.name}</h3>
+                <p class='text-xs text-gray-500 mt-1'>${data.singer}</p>
+              </div>
+            </div>
+            <!-- 处理没有音乐URL的情况 -->
+            ${data.url ? `
+              <audio controls class='w-full mt-3 rounded-md overflow-hidden'>
+                <source src='${data.url}' type='audio/mpeg'>
+                您的浏览器不支持音频播放。
+              </audio>
+            ` : `
+              <div class='w-full mt-3 p-4 bg-gray-100 rounded-md text-center text-gray-500'>
+                当前没有可用的音乐播放链接
+              </div>
+            `}
+            <span class='text-xs text-gray-500 mt-2 block text-right'>${timeString}</span>
+          </div>
+        </div>
+      `;
+      
+      // 滚动到底部
+      document.getElementById('message-container').scrollTop = document.getElementById('message-container').scrollHeight;
+    })
+    .catch(error => {
+      // 删除加载消息
+      if (loadingMessage) {
+        loadingMessage.remove();
+      }
+      
+      // 显示错误消息
+      addSystemMessage('获取音乐失败，请稍后重试');
+      console.error('获取音乐错误:', error);
+    });
+}
+
+// 处理@天气消息，获取天气数据并生成天气卡片
+function processWeatherMessage(message) {
+  // 提取城市名称
+  var city = message.replace('@天气', '').trim() || '北京';
+  
+  // 创建一个临时的系统消息，显示正在获取天气
+  var loadingMessage = addSystemMessage('正在获取天气信息...');
+  
+  // 发送请求获取天气数据
+  fetch(`/api/weather?city=${encodeURIComponent(city)}`)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      return response.json();
+    })
+    .then(data => {
+      // 删除加载消息
+      if (loadingMessage) {
+        loadingMessage.remove();
+      }
+      
+      // 创建天气消息元素
+      var weatherMessageElement = document.createElement('div');
+      weatherMessageElement.className = 'flex';
+      var messageContainer = document.getElementById('message-container');
+      messageContainer.appendChild(weatherMessageElement);
+      
+      // 更新天气消息内容，包含天气卡片
+      var timeString = formatTime(new Date());
+      
+      // 构建天气卡片
+      var aiMessage = '';
+      
+      // 检查是否获取到天气数据
+      if (data.code === 200 && data.data) {
+        var weatherData = data.data;
+        var todayWeather = weatherData.data[0];
+        var currentWeather = todayWeather.real_time_weather[0];
+        
+        // 创建天气卡片
+        aiMessage = `
+          <div class='flex flex-col items-start max-w-[80%]'>
+            <div class='flex items-center mb-1'>
+              <div class='w-6 h-6 rounded-full bg-blue-200 flex items-center justify-center text-xs text-blue-600'>
+                天
+              </div>
+              <span class='text-xs font-medium text-gray-700 ml-2'>@天气</span>
+            </div>
+            <div class='weather-card bg-white rounded-lg shadow-md p-4 mb-4'>
+              <div class='flex items-center justify-between'>
+                <h3 class='text-xl font-bold text-gray-900'>${weatherData.city} 天气预报</h3>
+                <div class='text-right'>
+                  <div class='text-4xl font-bold text-gray-900'>${currentWeather.temperature}°C</div>
+                  <div class='text-lg text-gray-600'>${currentWeather.weather}</div>
+                </div>
+              </div>
+              
+              <div class='mt-4'>
+                <div class='flex flex-wrap gap-2'>
+                  <div class='bg-gray-100 px-3 py-1 rounded-full text-sm'>湿度: ${currentWeather.humidity}</div>
+                  <div class='bg-gray-100 px-3 py-1 rounded-full text-sm'>风向: ${currentWeather.wind_dir}</div>
+                  <div class='bg-gray-100 px-3 py-1 rounded-full text-sm'>风速: ${currentWeather.wind_speed}</div>
+                  <div class='bg-gray-100 px-3 py-1 rounded-full text-sm'>气压: ${currentWeather.pressure}</div>
+                </div>
+              </div>
+              
+              <div class='mt-4'>
+                <h4 class='font-semibold text-gray-700 mb-2'>未来3天预报</h4>
+                <div class='grid grid-cols-3 gap-4'>
+        `;
+        
+        // 添加未来3天的天气预报
+        weatherData.data.forEach(day => {
+          aiMessage += `
+            <div class='text-center bg-gray-50 rounded-lg p-3'>
+              <div class='font-semibold text-gray-900'>${day.date}</div>
+              <div class='text-sm text-gray-600'>${day.day}</div>
+              <div class='mt-2 text-lg'>${day.weather_from} ~ ${day.weather_to}</div>
+              <div class='mt-1 text-gray-700'>${day.low_temp}°C ~ ${day.high_temp}°C</div>
+              <div class='mt-1 text-sm text-gray-600'>${day.wind_from} ${day.wind_level_from}</div>
+            </div>
+          `;
+        });
+        
+        aiMessage += `
+                </div>
+              </div>
+            </div>
+            <span class='text-xs text-gray-500 mt-2 block text-right'>${timeString}</span>
+          </div>
+        `;
+      } else {
+        // 如果没有获取到天气数据，显示提示信息
+        aiMessage = `
+          <div class='flex flex-col items-start max-w-[80%]'>
+            <div class='flex items-center mb-1'>
+              <div class='w-6 h-6 rounded-full bg-blue-200 flex items-center justify-center text-xs text-blue-600'>
+                天
+              </div>
+              <span class='text-xs font-medium text-gray-700 ml-2'>@天气</span>
+            </div>
+            <div class='bg-gray-200 text-gray-800 rounded-lg px-4 py-2.5 shadow-sm'>
+              <p class='whitespace-pre-wrap'>当前无法获取天气信息，请稍后重试</p>
+              <span class='text-xs text-gray-500 mt-1 block text-right'>${timeString}</span>
+            </div>
+          </div>
+        `;
+      }
+      
+      // 更新天气消息内容
+      weatherMessageElement.innerHTML = aiMessage;
+      
+      // 滚动到底部
+      document.getElementById('message-container').scrollTop = document.getElementById('message-container').scrollHeight;
+    })
+    .catch(error => {
+      // 删除加载消息
+      if (loadingMessage) {
+        loadingMessage.remove();
+      }
+      
+      // 创建错误消息元素
+      var errorMessageElement = document.createElement('div');
+      errorMessageElement.className = 'flex';
+      var messageContainer = document.getElementById('message-container');
+      messageContainer.appendChild(errorMessageElement);
+      
+      // 更新错误消息内容
+      var timeString = formatTime(new Date());
+      errorMessageElement.innerHTML = `
+        <div class='flex flex-col items-start max-w-[80%]'>
+          <div class='flex items-center mb-1'>
+            <div class='w-6 h-6 rounded-full bg-blue-200 flex items-center justify-center text-xs text-blue-600'>
+              天
+            </div>
+            <span class='text-xs font-medium text-gray-700 ml-2'>@天气</span>
+          </div>
+          <div class='bg-gray-200 text-gray-800 rounded-lg px-4 py-2.5 shadow-sm'>
+            <p class='whitespace-pre-wrap'>获取天气信息失败，请稍后重试</p>
+            <span class='text-xs text-gray-500 mt-1 block text-right'>${timeString}</span>
+          </div>
+        </div>
+      `;
+      
+      // 滚动到底部
+      document.getElementById('message-container').scrollTop = document.getElementById('message-container').scrollHeight;
+      
+      console.error('获取天气错误:', error);
+    });
+}
+
+// 更新字符计数
+function updateCharCount() {
+  var count = messageInput.value.length;
+  charCount.textContent = "".concat(count, "/200");
+
+  // 改变颜色以提醒接近限制
+  if (count > 180) {
+    charCount.classList.add('text-red-500');
+  } else {
+    charCount.classList.remove('text-red-500');
+  }
+}
+
+// 初始化事件监听
+function initEventListeners() {
+  // 输入框事件
+  messageInput.addEventListener('input', function () {
+    sendButton.disabled = !messageInput.value.trim();
+    updateCharCount();
+  });
+
+  // 回车发送消息（按住Shift可换行）
+  messageInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // 发送按钮点击
+  sendButton.addEventListener('click', sendMessage);
+
+  // 表情按钮点击
+  emojiButton.addEventListener('click', function () {
+    emojiPanel.classList.toggle('hidden');
+  });
+}
+
+// 初始化聊天UI
+function initChatUI() {
+  // 初始化全局UI变量
+  messageInput = document.getElementById('message-input');
+  sendButton = document.getElementById('send-button');
+  emojiButton = document.getElementById('emoji-button');
+  emojiPanel = document.getElementById('emoji-panel');
+  logoutButton = document.getElementById('logout-button');
+  backButton = document.getElementById('back-button');
+  historyButton = document.getElementById('history-button');
+  charCount = document.getElementById('char-count');
+  mentionItems = document.querySelectorAll('.mention-item');
+
+  // 初始化事件监听
+  initEventListeners();
+  
+  // 加载表情面板
+  loadEmojiPanel();
+  
+  // 初始化发送按钮状态
+  sendButton.disabled = true;
+  updateCharCount();
+
+  // 点击页面其他地方关闭表情面板
+    document.addEventListener('click', function (e) {
+      if (!emojiPanel.contains(e.target) && e.target !== emojiButton) {
+        emojiPanel.classList.add('hidden');
+      }
+    });
+
+    // @提及功能
+    mentionItems.forEach(function (item) {
+      item.addEventListener('click', function () {
+        var mentionText = item.getAttribute('data-mention');
+        var cursorPos = messageInput.selectionStart;
+        var textBefore = messageInput.value.substring(0, cursorPos);
+        var textAfter = messageInput.value.substring(cursorPos);
+        messageInput.value = textBefore + mentionText + "" + textAfter;
+
+        // 移动光标到@提及后面
+        messageInput.selectionStart = cursorPos + mentionText.length + 1;
+        messageInput.selectionEnd = cursorPos + mentionText.length + 1;
+        messageInput.focus();
+        messageInput.dispatchEvent(new Event('input'));
+      });
+    });
+
+    // 退出按钮点击
+    logoutButton.addEventListener('click', function () {
+      showModal('确认退出', '确定要退出聊天室吗？', function () {
+        // 关闭Socket.IO连接
+        if (socket) {
+          socket.disconnect();
+        }
+
+        // 清空本地存储
+        localStorage.removeItem('username');
+
+        // 重置输入框
+        messageInput.value = '';
+        sendButton.disabled = true;
+
+        // 切换到登录界面
+        chatScreen.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+        
+        // 清空登录表单字段
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('server').selectedIndex = 0;
+
+        // 清空消息列表
+        document.getElementById('message-container').innerHTML = "<div class=\"flex justify-center\">\n                                <span class=\"text-xs bg-gray-200 text-gray-600 px-3 py-1 rounded-full\">\n                                    \u6B22\u8FCE\u6765\u5230OODaiP\u804A\u5929\u5BA4\n                                </span>\n                            </div>";
+      });
+    });
+
+    // 移动端返回按钮
+    backButton.addEventListener('click', function () {
+      logoutButton.click(); // 触发退出按钮点击事件
+    });
+
+    // 历史记录按钮
+    historyButton.addEventListener('click', function () {
+      showModal('功能开发中', '历史记录功能正在建设中，敬请期待！');
+    });
+  }
+</script>
+<!-- [/JSMOD] r4s_聊天功能 -- 处理聊天逻辑，包括WebSocket通信、消息发送接收、表情和@功能 -->
+    </body>
+    </html>
