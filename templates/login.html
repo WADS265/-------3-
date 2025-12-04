@@ -158,32 +158,25 @@
         <i class='far fa-smile'>
         </i>
     </button>
-<div class='relative group'>
-        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600'>
-        <i class='fas fa-at'>
-        </i>
+        <!-- @功能图标化按钮 -->
+        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600 mention-item' data-mention='@成小理' title='@成小理'>
+        🤖
     </button>
-<div class='absolute bottom-full left-0 mb-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden group-hover:block'>
-        <a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@成小理'>
-        @成小理
-    </a>
-<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@音乐一下'>
-        @音乐一下
-    </a>
-<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@电影'>
-        @电影
-    </a>
-<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@天气'>
-        @天气
-    </a>
-<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@新闻'>
-        @新闻
-    </a>
-<a href='javascript:void(0);' class='block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 mention-item' data-mention='@小视频'>
-        @小视频
-    </a>
-    </div>
-    </div>
+        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600 mention-item' data-mention='@音乐一下' title='@音乐一下'>
+        🎵
+    </button>
+        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600 mention-item' data-mention='@电影' title='@电影'>
+        🎬
+    </button>
+        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600 mention-item' data-mention='@天气' title='@天气'>
+        🌤️
+    </button>
+        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600 mention-item' data-mention='@新闻' title='@新闻'>
+        📰
+    </button>
+        <button class='p-2 rounded-full hover:bg-gray-100 transition duration-200 text-gray-600 mention-item' data-mention='@小视频' title='@小视频'>
+        🎥
+    </button>
     </div>
 <div >
         <span id='char-count' class='text-xs text-gray-400'>
@@ -360,11 +353,15 @@ function addSystemMessage(message) {
 
   // 加载服务器列表
   function loadServerOptions() {
-    serverSelect.innerHTML = '<option value="">请选择服务器</option>';
-    SERVER_CONFIG.forEach(function (server) {
+    serverSelect.innerHTML = '';
+    SERVER_CONFIG.forEach(function (server, index) {
       var option = document.createElement('option');
       option.value = server.url;
       option.textContent = server.name;
+      // 将本地服务器设置为默认选项
+      if (index === 0) {
+        option.selected = true;
+      }
       serverSelect.appendChild(option);
     });
   }
@@ -378,7 +375,8 @@ function addSystemMessage(message) {
       e.preventDefault();
       var username = usernameInput.value.trim();
       var password = passwordInput.value.trim();
-      var serverUrl = serverSelect.value;
+      // 强制选择本地服务器，避免公网服务器连接失败
+      var serverUrl = SERVER_CONFIG[0].url; // 直接使用本地服务器
 
       // 验证输入
       if (!username) {
@@ -389,11 +387,6 @@ function addSystemMessage(message) {
       if (password !== FIXED_PASSWORD) {
         showError('密码错误（固定密码：123456）');
         passwordInput.focus();
-        return;
-      }
-      if (!serverUrl) {
-        showError('请选择服务器');
-        serverSelect.focus();
         return;
       }
 
